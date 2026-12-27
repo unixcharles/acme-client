@@ -54,5 +54,28 @@ describe Acme::Client::Resources::Authorization do
       expect { authorization.reload }.not_to raise_error
       expect(authorization.url).not_to be_nil
     end
+
+    it 'returns the reloaded challenges' do
+      client = instance_double(Acme::Client)
+      authorization, reloaded = %w(pending valid).map do |status|
+        challenges = %w(http-01 dns-01 dns-account-01).map do |type|
+          { 'type' => type, 'status' => status, 'url' => "https://127.0.0.1/#{type}/1", 'token' => 'token' }
+        end
+        described_class.new(
+          client,
+          url: 'https://127.0.0.1/authz/1',
+          status: status,
+          expires: nil,
+          identifier: { 'type' => 'dns', 'value' => 'example.com' },
+          challenges: challenges
+        )
+      end
+      allow(client).to receive(:authorization).with(url: authorization.url).and_return(reloaded)
+
+      expect { authorization.reload }
+        .to change { [authorization.http, authorization.dns, authorization.dns_account].map(&:status) }
+        .from(%w(pending pending pending))
+        .to(%w(valid valid valid))
+    end
   end
 end
