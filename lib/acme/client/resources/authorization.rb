@@ -77,6 +77,7 @@ class Acme::Client::Resources::Authorization
     @status = status
     @expires = expires
     @challenges = challenges
+    @http01 = @dns01 = @dns_account_01 = nil
     @wildcard = wildcard
     @retry_after = retry_after
     @retry_after_time = Acme::Client::Util.parse_retry_after(retry_after)
